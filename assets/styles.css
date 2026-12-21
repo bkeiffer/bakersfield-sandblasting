@@ -145,7 +145,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(217,119,6,.35);bo
 .hp{position:absolute !important;left:-9999px !important;width:1px;height:1px;overflow:hidden}
 .form-foot{margin-top:16px;display:flex;flex-direction:column;gap:10px}
 .form-foot .note{margin:0}
-.mailto-fallback{font-size:.95rem}
+.mailto-fallback{font-size:.95rem;color:var(--muted)}
 
 /* Callout band */
 .band{background:var(--amber);color:#14181F;padding:34px 0}
@@ -211,3 +211,6 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(217,119,6,.35);bo
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 input[type=file]{padding:9px 12px;font-size:.95rem}
+.form-status:empty{display:none}
+.form-status{padding:10px 12px;border-left:3px solid #D97706;background:#FBF3E8;color:#1F242B}
+button[disabled]{opacity:.7;cursor:progress}

@@ -316,10 +316,69 @@
 </footer>
 <script>
 (function(){
-  var n = document.getElementById("form-next");
-  if (n && location.protocol.indexOf("http") === 0) {
-    n.value = new URL("thank-you.html", new URL(".", location.href.replace(/\/services\/[^\/]*$/, "/"))).href;
+  var form = document.getElementById("form-next") ? document.getElementById("form-next").form : null;
+  if (!form || !window.fetch || !window.AbortController) return;
+  var status = document.createElement("p");
+  status.className = "note form-status";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  form.querySelector(".form-foot").appendChild(status);
+  function rootUrl(){
+    return new URL(".", location.href.replace(/\/services\/[^\/]*$/, "/"));
   }
+  function thankYou(){ return new URL("thank-you.html", rootUrl()).href; }
+  function backupLinks(){
+    var lines = [];
+    var els = form.querySelectorAll("input, select, textarea");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!el.name || el.name.charAt(0) === "_" || el.type === "file" || el.type === "hidden") continue;
+      var label = form.querySelector('label[for="' + el.id + '"]');
+      var name = label ? label.childNodes[0].textContent.trim() : el.name;
+      if (el.value) lines.push(name + ": " + el.value);
+    }
+    var file = form.querySelector('input[type="file"]');
+    var hasFile = file && file.files && file.files.length > 0;
+    if (hasFile) lines.push("(Photo attached separately: " + file.files[0].name + ")");
+    var href = "mailto:gnd158yq@mail.grokbot.com?subject=" + encodeURIComponent("Bakersfield sandblasting quote request") + "&body=" + encodeURIComponent(lines.join(String.fromCharCode(10)));
+    status.innerHTML = "";
+    var span = document.createElement("span");
+    span.textContent = "The quote form isn't responding right now. Your details are filled into an email instead: ";
+    var a = document.createElement("a");
+    a.href = href; a.textContent = "open the email and press send";
+    status.appendChild(span); status.appendChild(a);
+    var d = document.createElement("span");
+    d.textContent = hasFile ? ". Please attach your photo to that email." : ".";
+    status.appendChild(d);
+    try { window.location.href = href; } catch (e) {}
+  }
+  form.addEventListener("submit", function(ev){
+    if (location.protocol.indexOf("http") !== 0) return;
+    ev.preventDefault();
+    var btn = form.querySelector('button[type="submit"]');
+    var btnText = btn.textContent;
+    btn.disabled = true; btn.textContent = "Sending...";
+    status.textContent = "";
+    var fd = new FormData(form);
+    var file = form.querySelector('input[type="file"]');
+    if (file && (!file.files || file.files.length === 0)) fd.delete("attachment");
+    var ctl = new AbortController();
+    var timer = setTimeout(function(){ ctl.abort(); }, 15000);
+    fetch(form.action, { method: "POST", body: fd, signal: ctl.signal })
+      .then(function(res){
+        clearTimeout(timer);
+        if (res.ok || (res.status >= 300 && res.status < 400) || res.type === "opaqueredirect") {
+          window.location.href = thankYou();
+        } else {
+          throw new Error("status " + res.status);
+        }
+      })
+      .catch(function(){
+        clearTimeout(timer);
+        btn.disabled = false; btn.textContent = btnText;
+        backupLinks();
+      });
+  });
 })();
 </script>
 </body>
